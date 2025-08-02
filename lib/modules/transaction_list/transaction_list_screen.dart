@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+
 import '../../routes/app_pages.dart';
-import 'transaction_list_controller.dart';
 import '../../utils/responsive_helper.dart';
 import '../../widgets/responsive_widgets.dart';
+import 'transaction_list_controller.dart';
 
 class TransactionListScreen extends GetView<TransactionListController> {
   const TransactionListScreen({Key? key}) : super(key: key);
@@ -48,24 +49,43 @@ class TransactionListScreen extends GetView<TransactionListController> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
-            spreadRadius: 1,
-            blurRadius: 10,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        boxShadow: [BoxShadow(color: Colors.grey.withOpacity(0.1), spreadRadius: 1, blurRadius: 10, offset: const Offset(0, 2))],
       ),
-      child: Obx(() => ResponsiveLayout(
-            mobile: Row(
+      child: Obx(
+        () => ResponsiveLayout(
+          mobile: Row(
+            children: controller.filterOptions.map((filter) {
+              final isSelected = controller.selectedFilter == filter;
+              return Expanded(
+                child: GestureDetector(
+                  onTap: () => controller.setFilter(filter),
+                  child: Container(
+                    padding: EdgeInsets.symmetric(vertical: context.spacing * 0.75),
+                    margin: EdgeInsets.all(context.spacing * 0.3),
+                    decoration: BoxDecoration(
+                      color: isSelected ? Colors.blue : Colors.transparent,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: ResponsiveText(
+                      filter,
+                      type: ResponsiveTextType.body,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: isSelected ? Colors.white : Colors.grey[600], fontWeight: FontWeight.w500),
+                    ),
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+          child: IntrinsicHeight(
+            child: Row(
               children: controller.filterOptions.map((filter) {
                 final isSelected = controller.selectedFilter == filter;
                 return Expanded(
                   child: GestureDetector(
                     onTap: () => controller.setFilter(filter),
                     child: Container(
-                      padding: EdgeInsets.symmetric(vertical: context.spacing * 0.75),
+                      padding: EdgeInsets.symmetric(vertical: context.spacing),
                       margin: EdgeInsets.all(context.spacing * 0.3),
                       decoration: BoxDecoration(
                         color: isSelected ? Colors.blue : Colors.transparent,
@@ -75,65 +95,69 @@ class TransactionListScreen extends GetView<TransactionListController> {
                         filter,
                         type: ResponsiveTextType.body,
                         textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: isSelected ? Colors.white : Colors.grey[600],
-                          fontWeight: FontWeight.w500,
-                        ),
+                        style: TextStyle(color: isSelected ? Colors.white : Colors.grey[600], fontWeight: FontWeight.w500),
                       ),
                     ),
                   ),
                 );
               }).toList(),
             ),
-            child: IntrinsicHeight(
-              child: Row(
-                children: controller.filterOptions.map((filter) {
-                  final isSelected = controller.selectedFilter == filter;
-                  return Expanded(
-                    child: GestureDetector(
-                      onTap: () => controller.setFilter(filter),
-                      child: Container(
-                        padding: EdgeInsets.symmetric(vertical: context.spacing),
-                        margin: EdgeInsets.all(context.spacing * 0.3),
-                        decoration: BoxDecoration(
-                          color: isSelected ? Colors.blue : Colors.transparent,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: ResponsiveText(
-                          filter,
-                          type: ResponsiveTextType.body,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: isSelected ? Colors.white : Colors.grey[600],
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ),
-                    ),
-                  );
-                }).toList(),
-              ),
-            ),
-          )),
+          ),
+        ),
+      ),
     );
   }
 
   Widget _buildSummarySection(BuildContext context) {
     return ResponsiveCard(
       margin: EdgeInsets.symmetric(horizontal: context.spacing),
-      child: Obx(() => ResponsiveLayout(
-            mobile: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                ResponsiveText(
-                  'Total ${controller.selectedFilter}',
-                  type: ResponsiveTextType.body,
-                  style: TextStyle(color: Colors.grey[600]),
-                ),
-                SizedBox(height: context.spacing * 0.3),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      child: Obx(
+        () => ResponsiveLayout(
+          mobile: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ResponsiveText(
+                'Total ${controller.selectedFilter}',
+                type: ResponsiveTextType.body,
+                style: TextStyle(color: Colors.grey[600]),
+              ),
+              SizedBox(height: context.spacing * 0.3),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  ResponsiveText(
+                    '\$${NumberFormat('#,##0.00').format(controller.getTotalAmount().abs())}',
+                    type: ResponsiveTextType.heading,
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: controller.getTotalAmount() >= 0 ? Colors.green : Colors.red,
+                    ),
+                  ),
+                  Container(
+                    padding: EdgeInsets.symmetric(horizontal: context.spacing * 0.75, vertical: context.spacing * 0.4),
+                    decoration: BoxDecoration(color: Colors.blue.withOpacity(0.1), borderRadius: BorderRadius.circular(20)),
+                    child: ResponsiveText(
+                      '${controller.getTransactionCount()} transactions',
+                      type: ResponsiveTextType.small,
+                      style: const TextStyle(color: Colors.blue, fontWeight: FontWeight.w500),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    ResponsiveText(
+                      'Total ${controller.selectedFilter}',
+                      type: ResponsiveTextType.body,
+                      style: TextStyle(color: Colors.grey[600]),
+                    ),
+                    SizedBox(height: context.spacing * 0.3),
                     ResponsiveText(
                       '\$${NumberFormat('#,##0.00').format(controller.getTotalAmount().abs())}',
                       type: ResponsiveTextType.heading,
@@ -142,72 +166,22 @@ class TransactionListScreen extends GetView<TransactionListController> {
                         color: controller.getTotalAmount() >= 0 ? Colors.green : Colors.red,
                       ),
                     ),
-                    Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: context.spacing * 0.75,
-                        vertical: context.spacing * 0.4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.blue.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: ResponsiveText(
-                        '${controller.getTransactionCount()} transactions',
-                        type: ResponsiveTextType.small,
-                        style: const TextStyle(
-                          color: Colors.blue,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
                   ],
                 ),
-              ],
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      ResponsiveText(
-                        'Total ${controller.selectedFilter}',
-                        type: ResponsiveTextType.body,
-                        style: TextStyle(color: Colors.grey[600]),
-                      ),
-                      SizedBox(height: context.spacing * 0.3),
-                      ResponsiveText(
-                        '\$${NumberFormat('#,##0.00').format(controller.getTotalAmount().abs())}',
-                        type: ResponsiveTextType.heading,
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: controller.getTotalAmount() >= 0 ? Colors.green : Colors.red,
-                        ),
-                      ),
-                    ],
-                  ),
+              ),
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: context.spacing, vertical: context.spacing * 0.4),
+                decoration: BoxDecoration(color: Colors.blue.withOpacity(0.1), borderRadius: BorderRadius.circular(20)),
+                child: ResponsiveText(
+                  '${controller.getTransactionCount()} transactions',
+                  type: ResponsiveTextType.body,
+                  style: const TextStyle(color: Colors.blue, fontWeight: FontWeight.w500),
                 ),
-                Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: context.spacing,
-                    vertical: context.spacing * 0.4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.blue.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: ResponsiveText(
-                    '${controller.getTransactionCount()} transactions',
-                    type: ResponsiveTextType.body,
-                    style: const TextStyle(
-                      color: Colors.blue,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          )),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -224,7 +198,11 @@ class TransactionListScreen extends GetView<TransactionListController> {
             children: [
               Icon(
                 Icons.receipt_long,
-                size: context.isMobile ? 64 : context.isTablet ? 80 : 96,
+                size: context.isMobile
+                    ? 64
+                    : context.isResponsiveTablet
+                    ? 80
+                    : 96,
                 color: Colors.grey[400],
               ),
               SizedBox(height: context.spacing),
@@ -299,7 +277,7 @@ class TransactionListScreen extends GetView<TransactionListController> {
   Widget _buildTransactionCard(BuildContext context, transaction, {bool isExpanded = false}) {
     IconData icon;
     Color iconColor;
-    
+
     switch (transaction.category.toLowerCase()) {
       case 'groceries':
         icon = Icons.shopping_cart;
@@ -360,10 +338,7 @@ class TransactionListScreen extends GetView<TransactionListController> {
         children: [
           Container(
             padding: EdgeInsets.all(context.spacing * 0.75),
-            decoration: BoxDecoration(
-              color: iconColor.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(12),
-            ),
+            decoration: BoxDecoration(color: iconColor.withOpacity(0.1), borderRadius: BorderRadius.circular(12)),
             child: Icon(icon, color: iconColor, size: context.iconSize),
           ),
           SizedBox(width: context.spacing),
@@ -399,30 +374,19 @@ class TransactionListScreen extends GetView<TransactionListController> {
               ResponsiveText(
                 '${transaction.type == 'expense' ? '-' : '+'}\$${NumberFormat('#,##0.00').format(transaction.amount)}',
                 type: ResponsiveTextType.body,
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  color: transaction.type == 'expense' ? Colors.red : Colors.green,
-                ),
+                style: TextStyle(fontWeight: FontWeight.bold, color: transaction.type == 'expense' ? Colors.red : Colors.green),
               ),
               SizedBox(height: context.spacing * 0.25),
               Container(
-                padding: EdgeInsets.symmetric(
-                  horizontal: context.spacing * 0.5,
-                  vertical: context.spacing * 0.15,
-                ),
+                padding: EdgeInsets.symmetric(horizontal: context.spacing * 0.5, vertical: context.spacing * 0.15),
                 decoration: BoxDecoration(
-                  color: transaction.type == 'expense' 
-                      ? Colors.red.withOpacity(0.1) 
-                      : Colors.green.withOpacity(0.1),
+                  color: transaction.type == 'expense' ? Colors.red.withOpacity(0.1) : Colors.green.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: ResponsiveText(
                   transaction.type.toUpperCase(),
                   type: ResponsiveTextType.small,
-                  style: TextStyle(
-                    fontWeight: FontWeight.w500,
-                    color: transaction.type == 'expense' ? Colors.red : Colors.green,
-                  ),
+                  style: TextStyle(fontWeight: FontWeight.w500, color: transaction.type == 'expense' ? Colors.red : Colors.green),
                 ),
               ),
             ],
@@ -446,11 +410,7 @@ class TransactionListScreen extends GetView<TransactionListController> {
                 ),
               ),
             ],
-            child: Icon(
-              Icons.more_vert,
-              color: Colors.grey[400],
-              size: context.iconSize * 0.8,
-            ),
+            child: Icon(Icons.more_vert, color: Colors.grey[400], size: context.iconSize * 0.8),
           ),
         ],
       ),
@@ -460,21 +420,12 @@ class TransactionListScreen extends GetView<TransactionListController> {
   void _showDeleteConfirmation(BuildContext context, transaction) {
     Get.dialog(
       AlertDialog(
-        title: ResponsiveText(
-          'Delete Transaction',
-          type: ResponsiveTextType.title,
-        ),
-        content: ResponsiveText(
-          'Are you sure you want to delete this ${transaction.type}?',
-          type: ResponsiveTextType.body,
-        ),
+        title: ResponsiveText('Delete Transaction', type: ResponsiveTextType.title),
+        content: ResponsiveText('Are you sure you want to delete this ${transaction.type}?', type: ResponsiveTextType.body),
         actions: [
           TextButton(
             onPressed: () => Get.back(),
-            child: ResponsiveText(
-              'Cancel',
-              type: ResponsiveTextType.body,
-            ),
+            child: ResponsiveText('Cancel', type: ResponsiveTextType.body),
           ),
           TextButton(
             onPressed: () {
@@ -500,24 +451,11 @@ class TransactionListScreen extends GetView<TransactionListController> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
-          ResponsiveIconButton(
-            icon: Icons.dashboard,
-            onPressed: () => Get.toNamed(AppPages.DASHBOARD),
-          ),
-          ResponsiveIconButton(
-            icon: Icons.access_time,
-            onPressed: () {},
-            color: Colors.blue,
-          ),
+          ResponsiveIconButton(icon: Icons.dashboard, onPressed: () => Get.toNamed(AppPages.DASHBOARD)),
+          ResponsiveIconButton(icon: Icons.access_time, onPressed: () {}, color: Colors.blue),
           const SizedBox(width: 40), // Space for FAB
-          ResponsiveIconButton(
-            icon: Icons.bar_chart,
-            onPressed: () => Get.toNamed(AppPages.ANALYTICS),
-          ),
-          ResponsiveIconButton(
-            icon: Icons.person,
-            onPressed: () => Get.toNamed(AppPages.PROFILE),
-          ),
+          ResponsiveIconButton(icon: Icons.bar_chart, onPressed: () => Get.toNamed(AppPages.ANALYTICS)),
+          ResponsiveIconButton(icon: Icons.person, onPressed: () => Get.toNamed(AppPages.PROFILE)),
         ],
       ),
     );

@@ -146,7 +146,7 @@ class ResponsiveHelper {
 // Extension for easier usage
 extension ResponsiveExtension on BuildContext {
   bool get isMobile => ResponsiveHelper.isMobile(this);
-  bool get isTablet => ResponsiveHelper.isTablet(this);
+  bool get isResponsiveTablet => ResponsiveHelper.isTablet(this);
   bool get isDesktop => ResponsiveHelper.isDesktop(this);
 
   double get screenWidth => ResponsiveHelper.screenWidth(this);

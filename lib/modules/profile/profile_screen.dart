@@ -107,7 +107,7 @@ class ProfileScreen extends GetView<ProfileController> {
           CircleAvatar(
             radius: context.isMobile
                 ? 50
-                : context.isTablet
+                : context.isResponsiveTablet
                 ? 60
                 : 70,
             backgroundColor: Colors.blue,
@@ -117,7 +117,7 @@ class ProfileScreen extends GetView<ProfileController> {
                       Icons.person,
                       size: context.isMobile
                           ? 50
-                          : context.isTablet
+                          : context.isResponsiveTablet
                           ? 60
                           : 70,
                       color: Colors.white,
@@ -126,7 +126,7 @@ class ProfileScreen extends GetView<ProfileController> {
                       borderRadius: BorderRadius.circular(
                         context.isMobile
                             ? 50
-                            : context.isTablet
+                            : context.isResponsiveTablet
                             ? 60
                             : 70,
                       ),
@@ -134,12 +134,12 @@ class ProfileScreen extends GetView<ProfileController> {
                         controller.profileImage,
                         width: context.isMobile
                             ? 100
-                            : context.isTablet
+                            : context.isResponsiveTablet
                             ? 120
                             : 140,
                         height: context.isMobile
                             ? 100
-                            : context.isTablet
+                            : context.isResponsiveTablet
                             ? 120
                             : 140,
                         fit: BoxFit.cover,
@@ -274,7 +274,7 @@ class ProfileScreen extends GetView<ProfileController> {
                 AlertDialog(
                   title: ResponsiveText('Smart Budget', type: ResponsiveTextType.title),
                   content: ResponsiveText(
-                    'A simple expense tracker app built with Flutter and GetX.\n\nVersion: 1.0.0\nDeveloper: Your Name',
+                    'A simple expense tracker app built with Flutter and GetX.\n\nVersion: 1.0.0\nDeveloper: Nassim FH',
                     type: ResponsiveTextType.body,
                   ),
                   actions: [TextButton(onPressed: () => Get.back(), child: const Text('OK'))],

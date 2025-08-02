@@ -351,7 +351,7 @@ class AddTransactionScreen extends GetView<AddTransactionController> {
             controller: controller.noteController,
             maxLines: context.isMobile
                 ? 3
-                : context.isTablet
+                : context.isResponsiveTablet
                 ? 4
                 : 5,
             style: TextStyle(fontSize: context.bodyFontSize),

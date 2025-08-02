@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
-import 'dashboard_controller.dart';
+
 import '../../routes/app_pages.dart';
 import '../../utils/responsive_helper.dart';
 import '../../widgets/responsive_widgets.dart';
+import 'dashboard_controller.dart';
 
 class DashboardScreen extends GetView<DashboardController> {
   const DashboardScreen({super.key});
@@ -43,17 +44,16 @@ class DashboardScreen extends GetView<DashboardController> {
           CircleAvatar(
             backgroundColor: Colors.blue,
             radius: context.isMobile ? 18 : 22,
-            child: Icon(
-              Icons.person, 
-              color: Colors.white,
-              size: context.isMobile ? 18 : 22,
-            ),
+            child: Icon(Icons.person, color: Colors.white, size: context.isMobile ? 18 : 22),
           ),
           SizedBox(width: context.spacing * 0.6),
-          ResponsiveText(
-            'SMART BUDGET', 
-            type: ResponsiveTextType.title,
-            style: const TextStyle(fontWeight: FontWeight.bold),
+          Expanded(
+            child: ResponsiveText(
+              'SMART BUDGET',
+              type: ResponsiveTextType.title,
+              style: const TextStyle(fontWeight: FontWeight.bold),
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
         ],
       ),
@@ -61,19 +61,13 @@ class DashboardScreen extends GetView<DashboardController> {
       elevation: 0,
       foregroundColor: Colors.black,
       toolbarHeight: ResponsiveHelper.appBarHeight(context),
-      actions: context.isDesktop ? [
-        ResponsiveIconButton(
-          icon: Icons.refresh,
-          onPressed: controller.refreshData,
-          color: Colors.grey[600],
-        ),
-        ResponsiveIconButton(
-          icon: Icons.notifications_outlined,
-          onPressed: () {},
-          color: Colors.grey[600],
-        ),
-        SizedBox(width: context.spacing),
-      ] : null,
+      actions: context.isDesktop
+          ? [
+              ResponsiveIconButton(icon: Icons.refresh, onPressed: controller.refreshData, color: Colors.grey[600]),
+              ResponsiveIconButton(icon: Icons.notifications_outlined, onPressed: () {}, color: Colors.grey[600]),
+              SizedBox(width: context.spacing),
+            ]
+          : null,
     );
   }
 
@@ -112,15 +106,9 @@ class DashboardScreen extends GetView<DashboardController> {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  flex: 1,
-                  child: _buildRecentTransactionsChart(context),
-                ),
+                Expanded(flex: 1, child: _buildRecentTransactionsChart(context)),
                 SizedBox(width: context.spacing),
-                Expanded(
-                  flex: 1,
-                  child: _buildRecentTransactionsList(context),
-                ),
+                Expanded(flex: 1, child: _buildRecentTransactionsList(context)),
               ],
             ),
           ],
@@ -151,15 +139,9 @@ class DashboardScreen extends GetView<DashboardController> {
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Expanded(
-                            flex: 2,
-                            child: _buildRecentTransactionsChart(context),
-                          ),
+                          Expanded(flex: 2, child: _buildRecentTransactionsChart(context)),
                           SizedBox(width: context.spacing),
-                          Expanded(
-                            flex: 3,
-                            child: _buildRecentTransactionsList(context),
-                          ),
+                          Expanded(flex: 3, child: _buildRecentTransactionsList(context)),
                         ],
                       ),
                     ],
@@ -191,10 +173,13 @@ class DashboardScreen extends GetView<DashboardController> {
               onPressed: () => Get.toNamed(AppPages.ADD_TRANSACTION),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(Icons.add, size: context.iconSize * 0.8),
                   SizedBox(width: context.spacing * 0.5),
-                  const ResponsiveText('Add Transaction', type: ResponsiveTextType.body),
+                  Flexible(
+                    child: ResponsiveText('Add Transaction', type: ResponsiveTextType.body, overflow: TextOverflow.ellipsis),
+                  ),
                 ],
               ),
             ),
@@ -207,11 +192,7 @@ class DashboardScreen extends GetView<DashboardController> {
 
   Widget _buildSideNavItem(BuildContext context, IconData icon, String title, bool isActive, VoidCallback onTap) {
     return ListTile(
-      leading: Icon(
-        icon,
-        color: isActive ? Colors.blue : Colors.grey[600],
-        size: context.iconSize,
-      ),
+      leading: Icon(icon, color: isActive ? Colors.blue : Colors.grey[600], size: context.iconSize),
       title: ResponsiveText(
         title,
         type: ResponsiveTextType.body,
@@ -223,10 +204,7 @@ class DashboardScreen extends GetView<DashboardController> {
       selected: isActive,
       selectedTileColor: Colors.blue.withOpacity(0.1),
       onTap: onTap,
-      contentPadding: EdgeInsets.symmetric(
-        horizontal: context.spacing,
-        vertical: context.spacing * 0.3,
-      ),
+      contentPadding: EdgeInsets.symmetric(horizontal: context.spacing, vertical: context.spacing * 0.3),
     );
   }
 
@@ -273,15 +251,11 @@ class DashboardScreen extends GetView<DashboardController> {
   }
 
   Widget _buildIncomeExpenseItem(BuildContext context, IconData icon, Color color, String label, double amount) {
-  Widget _buildIncomeExpenseItem(BuildContext context, IconData icon, Color color, String label, double amount) {
     return Row(
       children: [
         Container(
           padding: EdgeInsets.all(context.spacing * 0.5),
-          decoration: BoxDecoration(
-            color: color.withOpacity(0.1),
-            borderRadius: BorderRadius.circular(8),
-          ),
+          decoration: BoxDecoration(color: color.withOpacity(0.1), borderRadius: BorderRadius.circular(8)),
           child: Icon(icon, color: color, size: context.iconSize * 0.8),
         ),
         SizedBox(width: context.spacing * 0.5),
@@ -319,23 +293,22 @@ class DashboardScreen extends GetView<DashboardController> {
           SizedBox(height: context.spacing),
           // Responsive pie chart
           SizedBox(
-            height: context.isMobile ? 150 : context.isTablet ? 180 : 200,
+            height: context.isMobile
+                ? 150
+                : context.isResponsiveTablet
+                ? 180
+                : 200,
             child: Center(
               child: Container(
                 width: ResponsiveHelper.chartSize(context),
                 height: ResponsiveHelper.chartSize(context),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: SweepGradient(
-                    colors: [Colors.blue, Colors.green, Colors.red, Colors.orange],
-                  ),
+                  gradient: SweepGradient(colors: [Colors.blue, Colors.green, Colors.red, Colors.orange]),
                 ),
                 child: Container(
                   margin: EdgeInsets.all(context.spacing),
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
-                  ),
+                  decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
                 ),
               ),
             ),
@@ -359,18 +332,10 @@ class DashboardScreen extends GetView<DashboardController> {
               Container(
                 width: context.isMobile ? 12 : 14,
                 height: context.isMobile ? 12 : 14,
-                decoration: BoxDecoration(
-                  color: color,
-                  shape: BoxShape.circle,
-                ),
+                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
               ),
               SizedBox(width: context.spacing * 0.5),
-              Expanded(
-                child: ResponsiveText(
-                  entry.key,
-                  type: ResponsiveTextType.body,
-                ),
-              ),
+              Expanded(child: ResponsiveText(entry.key, type: ResponsiveTextType.body)),
               ResponsiveText(
                 '\$${NumberFormat('#,##0.00').format(entry.value)}',
                 type: ResponsiveTextType.body,
@@ -458,10 +423,7 @@ class DashboardScreen extends GetView<DashboardController> {
         children: [
           Container(
             padding: EdgeInsets.all(context.spacing * 0.75),
-            decoration: BoxDecoration(
-              color: iconColor.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(12),
-            ),
+            decoration: BoxDecoration(color: iconColor.withOpacity(0.1), borderRadius: BorderRadius.circular(12)),
             child: Icon(icon, color: iconColor, size: context.iconSize),
           ),
           SizedBox(width: context.spacing * 0.75),
@@ -485,10 +447,7 @@ class DashboardScreen extends GetView<DashboardController> {
           ResponsiveText(
             '${transaction.type == 'expense' ? '-' : '+'}\$${NumberFormat('#,##0.00').format(transaction.amount)}',
             type: ResponsiveTextType.body,
-            style: TextStyle(
-              fontWeight: FontWeight.w600,
-              color: transaction.type == 'expense' ? Colors.red : Colors.green,
-            ),
+            style: TextStyle(fontWeight: FontWeight.w600, color: transaction.type == 'expense' ? Colors.red : Colors.green),
           ),
         ],
       ),
@@ -503,23 +462,30 @@ class DashboardScreen extends GetView<DashboardController> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
-          ResponsiveIconButton(
-            icon: Icons.dashboard,
-            onPressed: () {},
-            color: Colors.blue,
+          Expanded(
+            child: IconButton(
+              icon: Icon(Icons.dashboard, color: Colors.blue, size: context.iconSize * 0.9),
+              onPressed: () {},
+            ),
           ),
-          ResponsiveIconButton(
-            icon: Icons.access_time,
-            onPressed: () => Get.toNamed(AppPages.TRANSACTION_LIST),
+          Expanded(
+            child: IconButton(
+              icon: Icon(Icons.access_time, color: Colors.grey[600], size: context.iconSize * 0.9),
+              onPressed: () => Get.toNamed(AppPages.TRANSACTION_LIST),
+            ),
           ),
           const SizedBox(width: 40), // Space for FAB
-          ResponsiveIconButton(
-            icon: Icons.bar_chart,
-            onPressed: () => Get.toNamed(AppPages.ANALYTICS),
+          Expanded(
+            child: IconButton(
+              icon: Icon(Icons.bar_chart, color: Colors.grey[600], size: context.iconSize * 0.9),
+              onPressed: () => Get.toNamed(AppPages.ANALYTICS),
+            ),
           ),
-          ResponsiveIconButton(
-            icon: Icons.person,
-            onPressed: () => Get.toNamed(AppPages.PROFILE),
+          Expanded(
+            child: IconButton(
+              icon: Icon(Icons.person, color: Colors.grey[600], size: context.iconSize * 0.9),
+              onPressed: () => Get.toNamed(AppPages.PROFILE),
+            ),
           ),
         ],
       ),
